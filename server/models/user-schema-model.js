@@ -1,91 +1,66 @@
 const Joi = require('joi');
 const mongoose = require('mongoose');
 const Logger = require('../logger/logger');
-const log = new Logger('User-Schema-Model');
+//nst log = new Logger('User-Schema-Model');
 const bcrypt = require('bcryptjs');
 
-const loginUserInputSchemaModel = {
-    username: Joi.string().min(3).required(),
-    password: Joi.string().min(8).required()
-}
-
-const registerInputUserSchemaModel = {
-    firstname: Joi.string().min(1),
-    lastname: Joi.string().min(1),
-    fatherName: Joi.string(),
-    emailId: Joi.string().email(),
-    dateOfBirth: Joi.date().iso(),
-    username: Joi.string().min(6),
-    password: Joi.string().min(8),
-    phoneNo: Joi.string().min(10).max(10),
-    city: Joi.string().min(3),
-    state: Joi.string().min(3),
-    country: Joi.string().min(3),
-    pin: Joi.string().min(6),
-    aadharID: Joi.string(),
-    panNo: Joi.string(),
-    gender: Joi.string(),
-}
-
-const updatePasswordInputSchemaModel = {
-    username: Joi.string().min(6).required(),
-    password: Joi.string().min(8).required(),
-    emailId: Joi.string().email().required(),
-    dateOfBirth: Joi.date().iso().required()
-}
-
-const updateEmailInputSchemaModel = {
-    username: Joi.string().min(6).required(),
-    emailId: Joi.string().email().required()
-}
-
-const updatePhoneNoInputSchemaModel = {
-    username: Joi.string().min(6).required(),
-    phoneNo: Joi.string().min(10).max(10).required()
-}
-
-const getUserByUsernameInputSchemaModel = {
-    username: Joi.string().min(6).required(),
-}
-
-const getUserByPhoneNoInputSchemaModel = {
-    phoneNo: Joi.string().min(10).max(10).required()
-}
-
-const mongoUserSchema = new mongoose.Schema({
-    firstname: String,
-    lastname: String,
-    emailId: String,
-    username: { type: String, unique: true },
-    dateOfBirth: Date,
-    password: String,
-    phoneNo: String,
-    city: String,
-    state: String,
-    country: String,
-    pin: String,
-    aadharID: String,
-    panNo: String,
-    gender: String,
-    annualincome: String,
-    marital: String,
+const loginUserInputSchemaModel = Joi.object({ 
+    phoneNo: Joi.string().min(3).required(),
+    pin: Joi.string().min(4).required()
 });
 
-mongoUserSchema.methods.encryptPassword = function () {
-    return bcrypt.hashSync(this.password, 10, (err) => {
-        if (err) {
-            log.error('Unable to ecrypt password: ' + err);
-        }
-    });
+const registerInputUserSchemaModel = Joi.object({
+  phoneNo: Joi.string().min(7).max(15).required(),
+  name: Joi.string().min(2).required(),
+  email: Joi.string().email().allow('', null),
+  pin: Joi.string().min(4).max(6).required(),
+  username: Joi.string().min(3).max(20).optional() // CashTag
+});
+
+const mongoUserSchema = new mongoose.Schema({
+  phoneNo: { type: String, unique: true, required: true },
+  name: { type: String, required: true },
+  username: { type: String, unique: true, sparse: true, default: null }, // @CashTag style
+  email: { type: String, default: null },
+  pin: { type: String, required: true }, // hashed
+  createdAt: { type: Date, default: Date.now },
+  failedLoginAttempts: { type: Number, required: true, default: 0 },
+  lockUntil: { type: Date, default: null },
+
+});
+const updatePasswordInputSchemaModel = {
+    phoneNo: Joi.string().min(6).required(),
+    pin: Joi.string().min(8).required(),
+    email: Joi.string().email().required(),
+  //  dateOfBirth: Joi.date().iso().required()
 }
 
+const updateEmailInputSchemaModel = Joi.object({ 
+    phoneNo: Joi.string().min(6).required(),
+    email: Joi.string().email().required()
+});
+
+const updatePhoneNoInputSchemaModel = Joi.object({
+    username: Joi.string().min(6).required(),
+    phoneNo: Joi.string().min(10).max(10).required()
+});
+
+const getUserByUsernameInputSchemaModel = Joi.object({
+    username: Joi.string().min(6).required(),
+});
+const getUserByPhoneNoInputSchemaModel = Joi.object({
+    phoneNo: Joi.string().min(10).max(10).required()
+});
+
+const User = mongoose.model('User', mongoUserSchema);
 module.exports = {
-    registerInputUserSchemaModel,
+  registerInputUserSchemaModel,
     loginUserInputSchemaModel,
     updatePasswordInputSchemaModel,
     updateEmailInputSchemaModel,
     updatePhoneNoInputSchemaModel,
     getUserByUsernameInputSchemaModel,
     getUserByPhoneNoInputSchemaModel,
-    mongoUserSchema
-}
+    mongoUserSchema,
+    User
+};

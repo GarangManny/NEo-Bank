@@ -1,45 +1,30 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
+require("dotenv").config();
 
-const secretKey = "1122";
-
+// ALWAYS load from env
+const secretKey = process.env.JWT_SECRET || "JWT_SECRET";
 
 module.exports = function (req, res, next) {
-    const token = req.header('x-auth-token');
-    if (!token) {
-        return res.status(400).send({
-            message: 'Access denied. Authentication token not found.',
-            messageCode: 'TKNERR'
-        });
-    }
-    try {
-        const payload = jwt.verify(token, secretKey);
-        console.log({ payload });
-        next();
-    } catch (err) {
-        return res.status(400).send({
-            message: 'Access denied. Invalid authentication token.',
-            messageCode: 'INVTKN'
-        });
-    }
-}
+  const token = req.header("x-auth-token");
 
+  if (!token) {
+    return res.status(401).json({
+      message: "Access denied. No authentication token provided.",
+      code: "NO_TOKEN"
+    });
+  }
 
-function getJWT() {
-    // console.log("function working");
-    try {
-        var custom_env_variable = {
-            "jwt": {
-                "secretkey": "bankingapp-secretkey"
-            }
-        }
-        const temp = custom_env_variable.jwt.secretkey;
-        console.log({ temp });
-        return temp;
-        // console.log({ config.get(custom_env_variable.jwt) });
-        // return config.get('jwt.secretkey');
-    }
-    catch (err) {
-        console.error(`jwt secret key setting up failed ${err} check logger`);
-        process.exit(0);
-    }
-}
+  try {
+    const payload = jwt.verify(token, secretKey);
+
+    // Attach to req for downstream controllers
+    req.user = payload;
+
+    return next();
+  } catch (err) {
+    return res.status(401).json({
+      message: "Invalid or expired token",
+      code: "BAD_TOKEN"
+    });
+  }
+};

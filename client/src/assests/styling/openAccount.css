@@ -1,82 +1,43 @@
-.form-container-main {
-    background-color: #50ccb4;
-    width: 50%;
-    margin: auto;
-    text-align: center;
-    border: 1px solid black;
-    height: 100%;
-    padding: 2%;
-    margin-top: 2%;
-    margin-bottom: 2%;
-
+/* Wrapper pushes content down gently */
+.open-account-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  padding-top: 30px;
+  background: #f6f8fa;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-.form-content-box {
-    width: auto;
-    border: 1px solid black;
-    height: auto;
-    background-color: #f8fcf4;
-    padding: 5%;
+/* Centered card like login UI */
+.open-account-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 22px;
+  box-shadow: 0 8px 22px rgba(16, 24, 40, 0.06);
+  margin-bottom: 50px;
+  animation: fadeIn 0.25s ease-out;
 }
 
-.text-val {
-    font-size: 14px;
-    width: 70%;
-    margin: auto;
+/* Error bar position */
+.error-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  margin-right: 2%;
 }
 
-.aadharentry {
-    text-align: left;
-    margin-top: 5%;
-    margin-left: 5%;
-
-}
-
-.label {
-    width: 35%;
-    font-size: 14px;
-    font-weight: 700;
-    margin-right: 2%;
-}
-
-.form-input {
-    width: 58%;
-}
-
-.aadharsubmit {
-    background-color: #a0d0c8;
-}
-
-.nextbuttonform {
-    background-color: #48842c;
-    display: flex;
-    border-radius: 10px;
-    border-color: #48842c;
-    align-items: center;
-}
-
-.termsandcondition {
-    margin-top: 8%;
-}
-
-.condition {
-    display: flex;
-    text-align: left;
-    font-size: 13px;
-    margin-top: 2%;
-}
-
-.condition input {
-    margin: auto;
-}
-
-.KYCtext {
-    text-align: left;
-}
-
-.errorMsg {
-    color: red;
-    width: 95%;
-    text-align: right;
-    font-size: 14px;
+/* Smoothed fade animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

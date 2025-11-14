@@ -7,10 +7,10 @@ const log = new Logger('Account-Controller-table');
 const authTokenValidator = require('../middleware/auth-token-validator');
 const notValidSchema = require('../lib/notValidSchema');
 const isSameAccountNo = require('../lib/sameAccountNo');
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const authToken = process.env.TWILIO_AUTH_TOKEN;
-const client = require('twilio')(accountSid, authToken);
-const verifySid = process.env.verifySID;
+//const accountSid = process.env.TWILIO_ACCOUNT_SID;
+//const authToken = process.env.TWILIO_AUTH_TOKEN;
+//const client = require('twilio')(accountSid, authToken);
+//const verifySid = process.env.verifySID;
 
 // -----------> http://localhost:3000/account <----------------  //
 
@@ -67,7 +67,7 @@ accountrouter.post('/createnewaccount', authTokenValidator, async (req, res) => 
     }
 });
 
-accountrouter.post('/sendOtp', authTokenValidator, async (req, res) => {
+/*accountrouter.post('/sendOtp', authTokenValidator, async (req, res) => {
     const phoneNo = req.body;
     console.log("checkpoint 1");
     let { error } = accountValidator.validateSendOtpSchema(phoneNo);
@@ -96,8 +96,8 @@ accountrouter.post('/sendOtp', authTokenValidator, async (req, res) => {
         })
     }
 })
-
-accountrouter.post('/verifyOtp', authTokenValidator, async (req, res) => {
+*/
+/*accountrouter.post('/verifyOtp', authTokenValidator, async (req, res) => {
     const otpInfo = req.body;
     console.log({ otpInfo });
     const otp = otpInfo.otp;
@@ -129,7 +129,7 @@ accountrouter.post('/verifyOtp', authTokenValidator, async (req, res) => {
         })
     }
 })
-
+*/
 //debugging some functions
 // will be adding testing scripts of jest very soon
 

@@ -1,41 +1,69 @@
 import React from "react";
-import "../../assests/styling/why.css"
-import { Container } from "react-bootstrap";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
+import { Container, Row, Col } from "react-bootstrap";
+
 function Services() {
-    return (
-        <div data-testid="service-test">
-            <div style={{ height: "100px" }}></div>
-            <div >
+  const serviceHead = {
+    textAlign: "center",
+    fontSize: "28px",
+    fontWeight: "bold",
+    marginBottom: "20px",
+  };
 
-                <h2 className="services-head">
-                    Our Services
-                </h2>
-                <div className="services">
+  const servicesWrapper = {
+    display: "flex",
+    justifyContent: "center",
+  };
 
-                    <Container fluid className="grid">
-                        <Row className="grid-row">
-                            <Col className="service-col1"><a href="/"> FD</a></Col>
-                            <Col className="service-col2"><a href="/"> INSURANCE</a></Col>
-                            <Col className="service-col3"><a href="/"> RTGS</a></Col>
-                        </Row>
-                        <Row className="grid-row">
-                            <Col className="service-col1"><a href="/"> GOLD</a></Col>
-                            <Col className="service-col2"><a href="/"> RECHARGE</a></Col>
-                            <Col className="service-col3"><a href="/"> NEFT</a></Col>
-                        </Row>
-                        <Row className="grid-row">
-                            <Col className="service-col1"><a href="/"> LOANS</a></Col>
-                            <Col className="service-col2"><a href="/"> PAYMENTS</a></Col>
-                            <Col className="service-col3"><a href="/"> SIP</a></Col>
-                        </Row>
-                    </Container>
-                </div>
-                <div style={{ height: "50px" }}></div>
-            </div>
+  const grid = {
+    maxWidth: "600px",
+  };
+
+  const gridRow = {
+    marginBottom: "10px",
+    textAlign: "center",
+  };
+
+  const serviceCol = {
+    padding: "15px",
+    background: "#eee",
+    borderRadius: "8px",
+    margin: "5px",
+    cursor: "pointer",
+    fontWeight: "600",
+  };
+
+  const linkStyle = {
+    textDecoration: "none",
+    color: "black",
+  };
+
+  return (
+    <div data-testid="service-test">
+      <div style={{ height: "100px" }}></div>
+      <div>
+        <h2 style={serviceHead}>Our Services</h2>
+        <div style={servicesWrapper}>
+          <Container fluid style={grid}>
+            <Row style={gridRow}>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>FD</a></Col>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>INSURANCE</a></Col>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>RTGS</a></Col>
+            </Row>
+            <Row style={gridRow}>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>GOLD</a></Col>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>RECHARGE</a></Col>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>NEFT</a></Col>
+            </Row>
+            <Row style={gridRow}>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>LOANS</a></Col>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>PAYMENTS</a></Col>
+              <Col style={serviceCol}><a href="/" style={linkStyle}>SIP</a></Col>
+            </Row>
+          </Container>
         </div>
-    )
-
+        <div style={{ height: "50px" }}></div>
+      </div>
+    </div>
+  );
 }
 export default Services;

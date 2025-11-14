@@ -1,42 +1,77 @@
 const express = require('express');
-const userrouter = express.Router();
+const router = express.Router();
 const userValidator = require('../validator/user-schema-validator');
 const userDao = require('../Dao/user-dao');
 const Logger = require('../logger/logger');
 const log = new Logger('User-Controller-table');
 const authTokenValidator = require('../middleware/auth-token-validator');
 const isNotValidSchema = require('../lib/notValidSchema')
+const rateLimit = require('express-rate-limit');
+const bcrypt = require('bcryptjs'); // or whatever you are using
+const { User } = require('../models/user-schema-model');
+const MAX_ATTEMPTS = 5;
+const LOCK_TIME_MS = 30 * 60 * 1000; // 30 minutes in milliseconds
 
-// This table does not require JWR because new register dont need to have a header yet
-// However if update and forgot functionalities are added then it will be required
-
-
-
-// -----------> http://localhost:3000/users <----------------  //
-
-// Registering the new user int he users table (do not confuse this with new account creation)
-
-userrouter.post('/register', async (req, res) => {
-    console.log({ req });
-    let userObj = req.body;
-    // joi is used for schema validation
-    let { error } = userValidator.validateNewUserSchema(userObj);
-    if (isNotValidSchema.isNotValidSchema(error, res)) return;
-    // register function is comeing form dao
-    try {
-        await userDao.resgisterNewUser(userObj, res)
-    } catch (error) {
-        log.error(`Error in registering new user with username ${userObj.username}: ` + err);
-    }
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes (time window for counting requests)
+  max: 5, // Limit each IP to 5 login requests per windowMs 
+  message: {
+    status: 429,
+    message: "Too many login attempts from this IP, please try again after 15 minutes."
+  },
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
 });
 
-// Manual validation for checking the credentials taken from the client is matching with
-// the db if not then throw err
-// else redirect it to the homepage
+router.post('/send-otp', loginLimiter, async (req, res) => {
+  try {
+    const { phoneNo } = req.body;
+    if (!phoneNo) return res.status(400).json({ message: 'Missing phoneNo' });
 
-userrouter.post('/validateuser', async (req, res) => {
-    // console.log({ req });
-    console.log(req.body);
+    const otp = await userDao.sendOtp(phoneNo);
+   // return otp;
+    // DEV: we log and return success. In production do NOT return otp.
+    console.log('[DEV OTP]', otp);
+    return res.json({ success: true, message: 'OTP sent (dev)' });
+  } catch (err) {
+    log.error('send-otp error: ' + err);
+    return res.status(500).json({ message: 'Unable to send OTP' });
+  }
+});
+
+router.post('/verify-otp',loginLimiter, async (req, res) => {
+  try {
+    const { phoneNo, otp } = req.body;
+    if (!phoneNo || !otp) return res.status(400).json({ message: 'Missing phoneNo or otp' });
+
+    const ok = await userDao.verifyOtp(phoneNo, otp);
+    if (!ok) return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
+
+    return res.json({ success: true, verified: true });
+  } catch (err) {
+    log.error('verify-otp error: ' + err);
+    return res.status(500).json({ message: 'OTP verify failed' });
+  }
+});
+
+// Register endpoint expects phoneNo,name,pin,email (optional).
+// Before calling this endpoint, client should verify OTP using /verify-otp.
+router.post('/register', async (req, res) => {
+  try {
+    const { phoneNo, name, pin, email } = req.body;
+    if (!phoneNo || !name || !pin) return res.status(400).json({ message: 'Missing required fields' });
+
+    // (Optional) you could require OTP verification here by storing a server-side 'verifiedPhones' set.
+    // For now we assume client called /verify-otp successfully.
+    const result = await userDao.registerUser({ phoneNo, name, pin, email });
+    return res.json({ success: true, message: 'User created', userId: result.id });
+  } catch (err) {
+    const code = err.status || 500;
+    return res.status(code).json({ message: err.message || 'Registration failed' });
+  }
+});
+
+router.post('/validateuser',loginLimiter , async (req, res) => {
     let loginInfo = req.body || req.query;
     // joi for schema validation
     let { error } = userValidator.validateLoginUserSchema(loginInfo);
@@ -47,23 +82,8 @@ userrouter.post('/validateuser', async (req, res) => {
     try {
         await userDao.validateLoginUser(loginInfo, res);
     } catch (error) {
-        log.error(`Error in login for username ${loginInfo.username}: ` + err);
+        log.error(`Error in login for username ${loginInfo.username}: ` + error);
     }
 });
 
-userrouter.get('/getuserbyuserrwg/:username', authTokenValidator, async (req, res) => {
-    console.log({ req });
-    let username = req.params.username;
-
-    try {
-        userDao.getUserByUsername(username, res)
-    } catch (error) {
-        log.error(`Error in retrieving user by username ${username} : ` + err)
-    }
-})
-
-// ------------------->LIB<------------------------------- //
-// isNotValidSchema 
-
-
-module.exports = userrouter;
+module.exports = router;

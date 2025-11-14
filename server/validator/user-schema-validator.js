@@ -1,41 +1,47 @@
-const Joi = require('joi');
 const userSchemaModel = require('../models/user-schema-model');
+console.log(userSchemaModel);
 
+// ---------------------- Login ----------------------
 const validateLoginUserSchema = (loginUser) => {
-    return Joi.validate(loginUser, userSchemaModel.loginUserInputSchemaModel);
-}
+  return userSchemaModel.loginUserInputSchemaModel.validate(loginUser, { abortEarly: false });
+};
 
+// ---------------------- New User Registration ----------------------
 const validateNewUserSchema = (newUser) => {
-    return Joi.validate(newUser, userSchemaModel.registerInputUserSchemaModel);
-}
+  return userSchemaModel.registerInputUserSchemaModel.validate(newUser, { abortEarly: false });
+};
 
+// ---------------------- Update Password ----------------------
 const validateUpdatePasswordSchema = (updatePassword) => {
-    return Joi.validate(updatePassword, userSchemaModel.updatePasswordInputSchemaModel);
-}
+  return userSchemaModel.updatePasswordInputSchemaModel.validate(updatePassword, { abortEarly: false });
+};
 
+// ---------------------- Update Email ----------------------
 const validateUpdateEmailSchema = (updateEmail) => {
-    return Joi.validate(updateEmail, userSchemaModel.updateEmailInputSchemaModel);
-}
+  return userSchemaModel.updateEmailInputSchemaModel.validate(updateEmail, { abortEarly: false });
+};
 
+// ---------------------- Update Phone Number ----------------------
 const validateUpdatePhoneNoSchema = (updatePhoneNo) => {
-    return Joi.validate(updatePhoneNo, userSchemaModel.updatePhoneNoInputSchemaModel);
-}
+  return userSchemaModel.updatePhoneNoInputSchemaModel.validate(updatePhoneNo, { abortEarly: false });
+};
 
+// ---------------------- Get User by Username ----------------------
 const validateUserByUsernameSchema = (username) => {
-    return Joi.validate(username, userSchemaModel.getUserByUsernameInputSchemaModel);
-}
+  return userSchemaModel.getUserByUsernameInputSchemaModel.validate(username, { abortEarly: false });
+};
 
+// ---------------------- Get User by Phone Number ----------------------
 const validateUserByPhoneNoSchema = (phoneNo) => {
-    return Joi.validate(phoneNo, userSchemaModel.getUserByPhoneNoInputSchemaModel);
-}
-
+  return userSchemaModel.getUserByPhoneNoInputSchemaModel.validate(phoneNo, { abortEarly: false });
+};
 
 module.exports = {
-    validateLoginUserSchema,
-    validateNewUserSchema,
-    validateUpdatePasswordSchema,
-    validateUpdateEmailSchema,
-    validateUpdatePhoneNoSchema,
-    validateUserByUsernameSchema,
-    validateUserByPhoneNoSchema,
-}
+  validateLoginUserSchema,
+  validateNewUserSchema,
+  validateUpdatePasswordSchema,
+  validateUpdateEmailSchema,
+  validateUpdatePhoneNoSchema,
+  validateUserByUsernameSchema,
+  validateUserByPhoneNoSchema,
+};

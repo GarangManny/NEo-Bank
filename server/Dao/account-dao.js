@@ -3,6 +3,7 @@ dotenv.config({ path: '../.env' });
 const Logger = require('../logger/logger');
 const log = new Logger('Account-Dao');
 const mongoose = require('mongoose');
+mongoose.set('strictQuery', false);
 const accountSchema = require('../models/account-schema-model').mongoAccountSchema;
 const AccountModel = mongoose.model('Account', accountSchema);
 const axios = require('axios');
@@ -10,7 +11,7 @@ const axios = require('axios');
 // MongoDB URL comes from .env file copy paste the url to make it work in dev mode
 // "mongodb+srv://bhai:bhai@cluster0.jikoqbw.mongodb.net/"
 
-const dbUrl = "mongodb+srv://anuj:anuj@neobankanuj.car0yym.mongodb.net/";
+const dbUrl = process.env.MONGODB_URL;
 console.log({ dbUrl });
 
 var accountNumberBase = Math.random() * 100000000000000000;
@@ -18,11 +19,12 @@ console.log({ accountNumberBase });
 
 // Mongoose connection
 try {
-    mongoose.connect(dbUrl, { useUnifiedTopology: true, useNewUrlParser: true, useCreateIndex: true, useFindAndModify: false });
+    mongoose.connect(dbUrl);
     log.info('connected to mongo database....');
 } catch (error) {
-    log.error("unable to connect to db" + error)
+    log.error("unable to connect to db: " + error);
 }
+
 
 // const transactionService = config.get('transaction-service-config');
 // config._get = get();

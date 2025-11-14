@@ -1,13 +1,27 @@
-import { BeatLoader } from "react-spinners"
-import React from "react"
-import { useLoader } from "../../hooks/useLoader"
+import { BeatLoader } from "react-spinners";
+import React from "react";
+import { useLoader } from "../../hooks/useLoader";
+
 export const Loader = () => {
-    const { loader } = useLoader()
-    return (
-        <div style={{ zIndex: "999", position: "absolute", opacity: "50%", backgroundColor: "grey", width: "100%", height: "700px", display: loader ? "block" : "none" }}>
-            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: "100%", height: "100%" }}>
-                <BeatLoader color="red" size={30} />
-            </div>
-        </div>
-    )
-}
+  const { loader } = useLoader();
+
+  return (
+    <div
+      style={{
+        display: loader ? "flex" : "none",
+        justifyContent: "center",
+        alignItems: "center",
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        background: "rgba(255, 255, 255, 0.55)",
+        backdropFilter: "blur(4px)",
+        zIndex: 9999,
+      }}
+    >
+      <BeatLoader color="#1c7ed6" size={24} />
+    </div>
+  );
+};

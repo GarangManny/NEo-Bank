@@ -2,12 +2,20 @@ import React, { useState } from 'react'
 import axios from 'axios';
 import { useAuthContext } from '../../hooks/useAuthContext';
 import { useLoader } from '../../hooks/useLoader';
-import { StepNaviagtor } from '../CreateAccount/FirstComponent';
+import StepNavigator from '../CreateAccount/FirstComponent';
 
-const Addpayee = ({ setnotOn, payeeAccountNo, setPayeeAccountNo, userAccNumber, paymentStep, setPaymentStep, totalsteps }) => {
-    const { authToken } = useAuthContext()
+const Addpayee = ({
+    setnotOn,
+    payeeAccountNo,
+    setPayeeAccountNo,
+    userAccNumber,
+    paymentStep,
+    setPaymentStep,
+    totalsteps
+}) => {
+
+    const { authToken } = useAuthContext();
     const { setLoader } = useLoader();
-
 
     const [iFSCcode, setiFSCcode] = useState("");
     const [senderName, setsenderName] = useState("");
@@ -15,30 +23,33 @@ const Addpayee = ({ setnotOn, payeeAccountNo, setPayeeAccountNo, userAccNumber, 
     const [accountmaxlim, setaccountmaxlim] = useState(0);
 
     function confirmAccountNumber(e) {
-        if (e.target.value.length === payeeAccountNo.length & e.target.value !== payeeAccountNo) {
-            seterrorStyle("block")
+        if (e.target.value.length === payeeAccountNo.length && e.target.value !== payeeAccountNo) {
+            seterrorStyle("block");
         } else {
             seterrorStyle('none');
         }
     }
+
     function updateIfsc(e) {
         const ifsc = e.target.value.toUpperCase();
         setiFSCcode(ifsc);
     }
+
     function updatename(e) {
-        setsenderName(e.target.value.toUpperCase())
+        setsenderName(e.target.value.toUpperCase());
     }
+
     const handleAccountChange = event => {
         var result = event.target.value.replace(/\D/g, '');
         setPayeeAccountNo(result);
-        setaccountmaxlim(result.length)
+        setaccountmaxlim(result.length);
     }
 
     async function addpayee(e) {
-        e.preventDefault()
-        setLoader(true)
-        try {
+        e.preventDefault();
+        setLoader(true);
 
+        try {
             const [firstname, lastname] = senderName.split(" ");
             const res = await axios({
                 method: "post",
@@ -55,63 +66,165 @@ const Addpayee = ({ setnotOn, payeeAccountNo, setPayeeAccountNo, userAccNumber, 
                         accountNo: payeeAccountNo
                     }
                 }
-            })
+            });
+
             console.log(res.status);
-            setPaymentStep(paymentStep + 1)
+            setPaymentStep(paymentStep + 1);
         }
         catch (err) {
-            console.log(err)
+            console.log(err);
         }
         finally {
-            setLoader(false)
+            setLoader(false);
         }
     }
 
     return (
-        <div style={{ width: "100%", height: "auto" }} onClick={() => setnotOn({ display: "none" })}>
-            <div className="form-container-main">
-                <div className="form-content-box">
-                    <div className="text-val">
+        <div
+            style={{ width: "100%", height: "auto" }}
+            onClick={() => setnotOn({ display: "none" })}
+        >
+
+            <div
+                style={{
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "center",
+                    marginTop: "30px"
+                }}
+            >
+                <div
+                    style={{
+                        width: "40%",
+                        border: "1px solid #ccc",
+                        padding: "20px",
+                        borderRadius: "8px",
+                        backgroundColor: "#fafafa"
+                    }}
+                >
+                    <div
+                        style={{
+                            fontSize: "13px",
+                            marginBottom: "15px",
+                            fontWeight: "bold"
+                        }}
+                    >
                         Fields marked *(star) are MANDATORY.
                     </div>
+
                     <form onSubmit={e => addpayee(e)}>
-                        <div className="aadharentry">
-                            <label className="label">
+
+                        {/* ACCOUNT NUMBER */}
+                        <div style={{ marginBottom: "15px" }}>
+                            <label style={{ fontSize: "14px", fontWeight: "bold" }}>
                                 Account Number*
                             </label>
-                            <input className="form-input " type={"password"} name="payeeAccountNo" placeholder="Enter Account Number" value={payeeAccountNo} onChange={(e) => handleAccountChange(e)} minLength={"10"} required />
+                            <input
+                                style={{
+                                    width: "100%",
+                                    padding: "8px",
+                                    border: "1px solid #ccc",
+                                    borderRadius: "5px",
+                                    marginTop: "5px"
+                                }}
+                                type="password"
+                                name="payeeAccountNo"
+                                placeholder="Enter Account Number"
+                                value={payeeAccountNo}
+                                onChange={handleAccountChange}
+                                minLength="10"
+                                required
+                            />
                         </div>
-                        <div className="aadharentry">
-                            <label className="label">
+
+                        {/* CONFIRM ACCOUNT NUMBER */}
+                        <div style={{ marginBottom: "15px" }}>
+                            <label style={{ fontSize: "14px", fontWeight: "bold" }}>
                                 Confirm Account Number*
                             </label>
-                            <input className="form-input" type={"text"} name="confirmaccnumber" placeholder="Confirm Account Number" onChange={(e) => confirmAccountNumber(e)} minLength={"10"} maxLength={accountmaxlim} required />
-                            <div className="errorMsg" style={{ display: errorStyle }}>Account Numbers Don't Match</div>
+                            <input
+                                style={{
+                                    width: "100%",
+                                    padding: "8px",
+                                    border: "1px solid #ccc",
+                                    borderRadius: "5px",
+                                    marginTop: "5px"
+                                }}
+                                type="text"
+                                name="confirmaccnumber"
+                                placeholder="Confirm Account Number"
+                                maxLength={accountmaxlim}
+                                minLength="10"
+                                onChange={confirmAccountNumber}
+                                required
+                            />
+                            <div
+                                style={{
+                                    display: errorStyle,
+                                    color: "red",
+                                    fontSize: "12px",
+                                    marginTop: "5px"
+                                }}
+                            >
+                                Account Numbers Don't Match
+                            </div>
                         </div>
-                        <div className="aadharentry">
-                            <label className="label">
+
+                        {/* FULL NAME */}
+                        <div style={{ marginBottom: "15px" }}>
+                            <label style={{ fontSize: "14px", fontWeight: "bold" }}>
                                 Full Name*
                             </label>
-                            <input className="form-input " type={"text"} name="Name" placeholder="Enter Sender's Name" value={senderName} onChange={(e) => updatename(e)} required />
+                            <input
+                                style={{
+                                    width: "100%",
+                                    padding: "8px",
+                                    border: "1px solid #ccc",
+                                    borderRadius: "5px",
+                                    marginTop: "5px"
+                                }}
+                                type="text"
+                                placeholder="Enter Sender's Name"
+                                value={senderName}
+                                onChange={updatename}
+                                required
+                            />
                         </div>
-                        <div className="aadharentry">
-                            <label className="label">
+
+                        {/* IFSC */}
+                        <div style={{ marginBottom: "20px" }}>
+                            <label style={{ fontSize: "14px", fontWeight: "bold" }}>
                                 IFSC*
                             </label>
-                            <input className="form-input " type={"text"} name="ifsc" placeholder="Enter IFSC COde" value={iFSCcode} onChange={(e) => updateIfsc(e)} minLength={"11"} maxLength={'11'} required />
+                            <input
+                                style={{
+                                    width: "100%",
+                                    padding: "8px",
+                                    border: "1px solid #ccc",
+                                    borderRadius: "5px",
+                                    marginTop: "5px"
+                                }}
+                                type="text"
+                                placeholder="Enter IFSC Code"
+                                value={iFSCcode}
+                                onChange={updateIfsc}
+                                minLength="11"
+                                maxLength="11"
+                                required
+                            />
                         </div>
-                        <StepNaviagtor
+
+                        <StepNavigator
                             step={paymentStep}
                             backExits={false}
                             prevStep={null}
                             totalsteps={totalsteps}
                         />
                     </form>
-
                 </div>
             </div>
         </div>
-    )
+    );
 }
 
-export default Addpayee
+export default Addpayee;

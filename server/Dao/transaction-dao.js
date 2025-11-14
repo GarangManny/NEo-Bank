@@ -4,20 +4,21 @@ dotenv.config({ path: '../.env' });
 const Logger = require('../logger/logger');
 const log = new Logger('Transaction-Dao');
 const mongoose = require('mongoose');
+mongoose.set('strictQuery', false);
 const transactionSchema = require('../models/transaction-schema-model').mongoTransactionSchema;
 const TransactionModel = mongoose.model('Transaction', transactionSchema);
 
 // MongoDB URL comes from .env file copy paste the url to make it work in dev mode
 
-const dbUrl = "mongodb+srv://anuj:anuj@neobankanuj.car0yym.mongodb.net/";
+const dbUrl = process.env.MONGODB_URL;
 console.log({ dbUrl });
 
 // Mongoose connection
 try {
-    mongoose.connect(dbUrl, { useUnifiedTopology: true, useNewUrlParser: true, useCreateIndex: true, useFindAndModify: false });
+    mongoose.connect(dbUrl);
     log.info('connected to mongo database....');
 } catch (error) {
-    log.error("unable to connect to db" + error)
+    log.error("unable to connect to db: " + error);
 }
 
 // --------------------------> Transfer Triggers this <-------------------------------- //

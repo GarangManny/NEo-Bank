@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLoader } from '../../hooks/useLoader';
 import { useAuthContext } from '../../hooks/useAuthContext';
 import { useRefreshUser } from '../../hooks/useRefreshUser';
-import { StepNaviagtor } from '../CreateAccount/FirstComponent';
+import StepNavigator from '../CreateAccount/FirstComponent';
 
 const TStep2 = ({ setnotOn, data, paymentStep, userPhone }) => {
 
@@ -144,7 +144,7 @@ const TStep2 = ({ setnotOn, data, paymentStep, userPhone }) => {
                             </label>
                             <input className="form-input " type={"text"} name="OTP" placeholder="Enter OTP Sent on Your Device" onChange={(e) => setOtp(e.target.value)} minLength={6} maxLength={6} required />
                         </div>
-                        <StepNaviagtor
+                        <StepNavigator
                             step={paymentStep}
                             totalsteps={3}
                             prevStep={null}
